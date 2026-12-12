@@ -1,91 +1,104 @@
-Vision globale et objectifs de l'application
-L'application est une application mobile multiplateforme développée avec React Native, Expo et TypeScript, conçue pour offrir une organisation quotidienne claire, fluide et rassurante. Une attention particulière est portée à l'accessibilité et au confort des personnes âgées, tout en restant complète et pertinente pour les familles, les groupes d'amis, les professionnels ou les enseignants.
+# LifeFlow
 
-L'interface privilégie la simplicité, la lisibilité et la prévisibilité : des textes bien contrastés, une typographie claire, des zones tactiles larges et bien espacées, des écrans aérés sans surcharge visuelle et une navigation intuitive où chaque action reste évidente.
+Un calendrier personnel pour organiser sa journée avec une interface simple, en français ou en anglais.
 
-Identité visuelle, thèmes et fenêtres glissantes
-L'application propose un mode clair et un mode sombre, avec un contraste marqué afin de faciliter la lecture selon l'éclairage ambiant et la sensibilité visuelle de chacun. Le choix du thème est mémorisé localement sur l'appareil.
+Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la première version locale à partir de la vision produit du projet Master-Calendar.
 
-L'utilisateur peut également choisir sa langue entre le français et l'anglais, ainsi que son format de date préféré (par exemple jour/mois/année ou année-mois-jour). Toutes ces préférences sont conservées localement d'une session à l'autre.
+## Fonctions de cette première version
 
-Pour éviter les écrans trop longs, encombrés ou intimidants, le paramétrage et les choix d'options s'appuient sur des fenêtres glissantes (sélections horizontales fluides ou panneaux coulissants compacts) : choix de la langue, du format de date, des plages horaires, des créneaux de rendez-vous, des couleurs d'événements ou des catégories. Seules quelques options visibles et bien espacées apparaissent à la fois, ce qui allège la lecture et limite les erreurs de manipulation.
+- Accueil avec fond sombre, carte découverte scientifique et message personnalisable avec un prénom.
+- Rendez-vous colorés sur une ligne du temps et bouton d’ajout flottant.
+- Vue Jour avec sélection de date, accès à aujourd’hui et navigation entre les jours.
+- Vue Semaine du lundi au dimanche avec grille horaire, blocs colorés proportionnels à leur durée, chevauchements côte à côte et repère de l’heure actuelle.
+- Zoom horizontal pour lire les titres sur téléphone et alternative Semaine en liste.
+- Vue Mois avec pastilles de couleur sur téléphone, petits titres sur grand écran, repère d’aujourd’hui et détail du jour sélectionné.
+- Vue Agenda regroupant les rendez-vous à venir par date.
+- Création, modification et suppression de rendez-vous avec lieu facultatif et couleur.
+- Validation des dates et horaires ; avertissement lorsque deux rendez-vous se chevauchent.
+- Sauvegarde locale des rendez-vous et préférences, avec gestion des erreurs de lecture et d’écriture.
+- Thèmes clair/sombre, français/anglais et choix du format d’affichage des dates.
+- Textes redimensionnables, boutons nommés pour les lecteurs d’écran et actions accessibles sans glissement obligatoire.
 
-Pour garantir une traduction naturelle et fidèle dans chaque langue, l'application repose sur des phrases complètes plutôt que sur de la concaténation mot à mot, évitant ainsi les tournures grammaticalement maladroites. Les étiquettes de jours utilisent un format court et universel sur trois lettres accompagné du numéro du jour (comme « Lun 22 » en français ou « Mon 22 » en anglais), avec une mise en forme propre de la majuscule et sans ponctuation parasite.
+Le projet utilise Expo Router pour la navigation. Les anciens imports vers des écrans absents et les références à des images non publiées ont été remplacés.
 
-Écran d'accueil, vues du calendrier et gestion des événements
-L'écran d'accueil constitue le point d'entrée principal. Il comprend un en-tête épuré donnant accès aux paramètres, un message d'accueil personnalisé et un accès rapide vers la To-Do List du jour. Une carte « Fun Fact » ou découverte scientifique propose un court encart informatif et accessible pour ponctuer la journée d'une note culturelle ou curieuse.
+Le thème sombre est proposé par défaut pour les nouvelles installations. Un choix de thème déjà enregistré est conservé. Un calendrier exemple permet de découvrir les quatre vues depuis un calendrier vide, avec des rendez-vous aujourd’hui et dans les jours suivants ; ces rendez-vous restent fictifs jusqu’à l’enregistrement explicite d’un formulaire.
 
-La navigation temporelle s'articule autour de quatre vues complémentaires :
+Dans la semaine, appuyer sur un bloc ouvre sa fiche complète puis permet de le modifier. Une case horaire vide ouvre la création à cette date et cette heure. Le bouton d’agrandissement affiche des colonnes plus larges, que l’on peut faire défiler horizontalement ; le même bouton revient aux sept jours visibles. Les heures défilent verticalement de minuit à minuit. Le déplacement et le redimensionnement par glissement ne sont pas encore implémentés.
 
-La vue Jour (affichée par défaut) : elle propose un accès rapide aux jours proches (aujourd'hui, demain, après-demain) avec des libellés courts et un titre de section qui s'adapte automatiquement à la date choisie et à la langue active (par exemple « Planning d'aujourd'hui » ou « Today's Schedule »), accompagné de la chronologie des événements de la journée.
+La présentation de la grille s’inspire de la capture fournie et des conventions de [consultation des événements dans Google Calendar](https://support.google.com/calendar/answer/6110849?hl=fr&co=GENIE.Platform%3DAndroid).
 
-La vue Semaine : elle offre une vision sur sept jours avec navigation d'une semaine à l'autre, mise en évidence du jour actuel et de la date sélectionnée, et repères visuels indiquant les journées contenant des événements.
+Les cartes découvertes proposent trois faits en rotation avec un lien vers leur source sur NASA Science. Le prénom se règle dans les paramètres et reste sur l’appareil.
 
-La vue Mois : elle présente une grille mensuelle classique permettant de naviguer de mois en mois, d'identifier rapidement le jour en cours, de repérer les jours comportant des événements et de sélectionner une date pour en consulter le détail.
+## Installer et lancer
 
-La vue Liste (ou Agenda) : elle regroupe les événements de manière chronologique par date afin de parcourir facilement les rendez-vous à venir.
+Prérequis : Node.js 24 LTS avec npm, Git et un environnement Expo compatible avec le SDK 57.
 
-Chaque événement rassemble les informations essentielles : un identifiant unique, un titre, une date, une heure de début et une heure de fin, un lieu facultatif, une catégorie éventuelle, son origine (personnel, groupe, rendez-vous ou classe) et une couleur distinctive affichée sur le bord de la carte pour faciliter le repérage visuel. Les événements sont enregistrés localement sur l'appareil, triés par ordre chronologique, filtrés selon la date consultée et peuvent être ajoutés via le bouton d'action principal (« + »), modifiés ou supprimés.
+~~~bash
+git clone https://github.com/louisleducpro/Master-Calendar.git
+cd Master-Calendar
+git switch codex/lifeflow-calendar
+npm ci
+npm start
+~~~
 
-Gestion des chevauchements d'événements :
-Lorsque deux événements se superposent sur une même plage horaire, l'application le détecte et en informe clairement l'utilisateur lors de la création ou de la modification (sans le bloquer de force). Dans la chronologie, l'affichage évite d'écraser les textes ou de réduire les cartes à une taille illisible : les créneaux qui se chevauchent sont regroupés ou présentés de manière ordonnée et aérée avec un repère visuel explicite sur leurs horaires afin de rester parfaitement lisibles.
+La commande de changement de branche suppose que celle-ci a été publiée sur le dépôt distant. Si vous utilisez une archive de cette version, exécutez simplement les commandes d’installation et de lancement dans son dossier.
 
-Groupes d'amis, cercle familial, rendez-vous et classes d'élèves
-L'application intègre une dimension sociale et collaborative pensée pour rester simple, rassurante et facile à utiliser, même pour les personnes peu à l'aise avec le numérique :
+Suivre les instructions du terminal pour ouvrir l’application sur un appareil ou un émulateur compatible. Le simulateur iOS nécessite macOS et Xcode.
 
-Création et gestion de groupes (Amis, Famille, Aidants) :
+~~~bash
+npm run android   # Expo et ouverture sur Android
+npm run ios       # Expo et ouverture dans le simulateur iOS
+npm run web       # Aperçu dans le navigateur
+~~~
 
-L'utilisateur peut créer des groupes restreints (par exemple « Famille », « Amis de rando », « Voisins ») et y inviter ses proches de manière intuitive via un code simple, un lien ou un QR code lisible.
+Documentation : [installation Expo](https://docs.expo.dev/get-started/set-up-your-environment/) et [référence SDK 57](https://docs.expo.dev/versions/v57.0.0/).
 
-Chaque groupe dispose d'un espace dédié où l'on visualise facilement les membres, leurs disponibilités partagées (selon les permissions choisies par chacun) et les événements communs.
+## Vérifier le projet
 
-Événements partagés : un membre peut proposer une sortie, un repas ou un rendez-vous au groupe. Chacun peut indiquer sa présence (« Je participe », « Peut-être », « Absent ») en un seul appui large, et l'événement s'ajoute automatiquement dans le planning personnel des participants.
+~~~bash
+npm run typecheck
+npm run lint
+npm test
+npx expo-doctor
+npx expo export --platform all
+~~~
 
-Partage d'événements pour la prise de rendez-vous :
+Les tests utilisent le lanceur natif de Node.js et couvrent les règles du calendrier, les chevauchements et la persistance. Un export vérifie la construction des bundles ; il ne remplace pas un test sur Android ou iOS.
 
-L'utilisateur peut proposer une sélection de créneaux libres ou de disponibilités (par exemple deux ou trois horaires possibles) plutôt que d'échanger de longs messages.
+## Données et limites actuelles
 
-L'invité consulte ces créneaux lisiblement, choisit celui qui lui convient en un appui large, et le rendez-vous confirmé s'ajoute automatiquement au planning des deux parties, sans exposer l'ensemble de l'agenda personnel.
+Les données sont conservées dans AsyncStorage sur l’appareil. Il n’existe pas encore de compte, de sauvegarde distante ni de synchronisation entre appareils. La désinstallation ou l’effacement du stockage peut supprimer les données.
 
-Partage vers une classe d'élèves (ou groupe de suivi) :
+- Les rendez-vous se déroulent sur une seule journée, avec une fin postérieure au début.
+- La date et les heures sont locales : les créneaux restent des heures civiles, sans adaptation automatique lors d’un changement de fuseau horaire.
+- Les formulaires utilisent AAAA-MM-JJ pour les dates et HH:mm sur 24 heures pour les horaires ; le format préféré s’applique à la consultation.
+- Les événements récurrents, notifications, groupes, tâches, sport, nutrition et abonnements sont prévus pour des étapes ultérieures.
+- Les interfaces mobiles et leur accessibilité doivent être validées sur appareils réels avant toute diffusion.
 
-Un enseignant, formateur ou référent peut créer un espace « Classe / Groupe » accessible via un code court pour diffuser des dates et repères importants (échéances, contrôles, sorties, consignes ou événements du calendrier).
+En cas d’erreur de chargement, l’application conserve le contenu stocké et propose de réessayer. Elle ne réinitialise pas silencieusement le calendrier.
 
-Les éléments diffusés apparaissent dans le calendrier des élèves ou membres concernés avec une couleur ou un repère distinctif afin de distinguer clairement le cadre collectif de l'organisation personnelle.
+## Structure
 
-Listes coopératives en temps réel :
+~~~text
+src/
+├── app/          # Routes : planning, rendez-vous et paramètres
+├── components/   # Éléments d’interface et palettes
+├── data/         # Lecture et écriture du stockage local
+├── domain/       # Types, dates, validation et chevauchements
+├── i18n/         # Textes français et anglais
+├── state/        # Chargement et mutations persistantes
+└── utils/        # Formats d’affichage
+tests/           # Tests du calendrier et du stockage
+~~~
 
-En complément de la To-Do List personnelle, l'application permet de créer des listes partagées et coopératives rattachées à un groupe, un événement ou un projet collectif (courses communes, préparation d'un repas, affaires à prévoir, tâches d'entraide).
+## Suite du projet
 
-Chaque membre peut ajouter un élément, se l'attribuer pour éviter les doublons et le cocher une fois réalisé, avec des repères visuels simples (initiales ou couleur) et un historique clair des éléments terminés.
+La [vision originale](VISION.md) est conservée. Les [spécifications](SPECIFICATIONS.md) proposent les étapes et critères d’acceptation. Les [idées priorisées](IDEES.md) présentent les ajouts proposés : rappels, récurrences, recherche et sauvegarde exportable.
 
-Respect de la vie privée :
+Les vues Semaine et Mois partagent la même sélection de date que la vue Jour. La semaine commence le lundi dans les deux langues. Après ajout ou modification d’un rendez-vous, l’application retrouve le type de vue utilisé et la grille hebdomadaire se place près du créneau enregistré. Les onglets passent sur deux rangées lorsque le texte est agrandi.
 
-Le partage reste toujours maîtrisé : un événement ou une liste reste strictement privé par défaut, et n'est visible par un groupe ou une classe que si l'utilisateur choisit explicitement de le partager.
+Lire [AGENTS.md](AGENTS.md) avant de modifier les dépendances ou l’architecture.
 
-To-Do List personnelle et modules Sport & Nutrition
-Au-delà du calendrier et des fonctions collaboratives, l'application intègre des outils quotidiens simples et concrets :
+## Licence
 
-La To-Do List et les rappels du quotidien : accessible directement depuis l'en-tête, elle permet de noter des tâches rapides, des rappels simples (hydratation, démarches, courses, petits objectifs) ou des actions récurrentes. Elle propose des cases à cocher larges, une validation visuelle nette, le report facile d'une tâche non terminée et la possibilité de convertir une tâche en événement planifié à une heure précise.
-
-Le module Sport : il permet de suivre l'activité physique (marche, course, renforcement musculaire, mobilité ou étirements), de fixer des repères simples et d'intégrer directement des séances au planning.
-
-Le module Nutrition : il aide à suivre les repas et les grands repères nutritionnels de la journée (apports énergétiques, macronutriments, hydratation) ainsi que des fiches pratiques sur les aliments courants, sans complexité excessive.
-
-Modèle économique freemium hybride
-L'application repose sur un modèle freemium hybride combinant abonnement et publicité :
-
-Accès gratuit de base : les fonctions essentielles d'organisation (calendrier, gestion des événements, To-Do List personnelle, ainsi que la participation ou la création d'un premier cercle collaboratif) restent accessibles gratuitement.
-
-Déblocage par publicité des modules avancés : les modules à forte valeur ajoutée comme le Sport et la Nutrition (ainsi que certaines options avancées de groupes, de rendez-vous, de classes ou de listes coopératives multiples) peuvent être utilisés sans abonnement par les utilisateurs gratuits après le visionnage d'une ou deux publicités.
-
-Abonnement Premium : les abonnés bénéficient d'un accès immédiat, illimité et sans aucune interruption publicitaire à l'ensemble des modules et fonctionnalités de l'application.
-
-Ce fonctionnement permet à chacun de découvrir et d'utiliser gratuitement toute la valeur de l'application, favorise le partage avec les proches ou les groupes, et crée une incitation naturelle à passer à l'abonnement pour les utilisateurs réguliers recherchant plus de confort.
-
-Contraintes techniques et qualité du code
-Le projet est structuré de manière modulaire afin de séparer clairement l'interface, les feuilles de styles, la logique de dates, les traductions, les types de données et les états globaux (thème, préférences, événements, tâches, groupes/classes/rendez-vous, abonnement). Les fichiers sont découpés par grandes sections (« régions ») pour rester lisibles, propres et faciles à maintenir.
-
-Les données personnelles de base sont sauvegardées localement pour garantir un fonctionnement fluide et immédiat, tandis que les fonctionnalités collaboratives (groupes, listes coopératives, propositions de créneaux, classes) s'appuient sur une synchronisation en ligne avec gestion du mode hors-ligne. L'architecture isole également la gestion de l'abonnement et de la publicité afin de faciliter leur intégration progressive.
-
-Le code vise une grande fiabilité en TypeScript strict, sans raccourcis ni fonctionnalités inachevées, et veille aux performances en évitant les recalculs inutiles lors des rendus de l'interface.
+Le dépôt contient une [licence MIT](LICENSE). Conserver les mentions de copyright existantes.
