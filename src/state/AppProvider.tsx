@@ -1,3 +1,4 @@
+import { applyCategories } from '../domain/categories';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,14 +16,14 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const [loading, setLoading] = useState(true);
   const [writes, setWrites] = useState(0);
   const load = useCallback(() => repository.load().then(
-    (snapshot) => { setData(snapshot); setLoading(false); },
+    (snapshot) => { setData(applyCategories(snapshot)); setLoading(false); },
     () => { setFailed(true); setLoading(false); },
   ), []);
   useEffect(() => { void load(); }, [load]);
 
   const update = useCallback(async (change: (snapshot: Snapshot) => Snapshot) => {
     setWrites((count) => count + 1);
-    try { setData(await repository.update(change)); }
+    try { setData(await repository.update(snapshot => applyCategories(change(applyCategories(snapshot))))); }
     finally { setWrites((count) => count - 1); }
   }, []);
 

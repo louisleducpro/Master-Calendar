@@ -10,9 +10,13 @@ Application React Native, Expo SDK 57 et TypeScript. Cette branche construit la 
 - Rendez-vous colorés sur une ligne du temps et bouton d’ajout flottant.
 - Vue Jour avec sélection de date, accès à aujourd’hui et navigation entre les jours.
 - Vue Semaine du lundi au dimanche avec grille horaire, blocs colorés proportionnels à leur durée, chevauchements côte à côte et repère de l’heure actuelle.
-- Zoom horizontal pour lire les titres sur téléphone et alternative Semaine en liste.
+- Zoom de 1× à 5× par pincement sur les grilles Semaine et Mois. Balayer les noms des jours vers la gauche avance de sept jours, vers la droite recule de sept jours. Les flèches conservent leur pas de semaine ou de mois.
 - Vue Mois avec pastilles de couleur sur téléphone, petits titres sur grand écran, repère d’aujourd’hui et détail du jour sélectionné.
 - Vue Agenda regroupant les rendez-vous à venir par date.
+- Recherche dans toutes les dates par titre, lieu, catégorie, notes ou date dans le format choisi. Filtre des tâches à faire, y compris en retard.
+- Répétition à la création de 2 à 52 rendez-vous indépendants, par jour, semaine, mois ou année. Les mois courts utilisent leur dernier jour si nécessaire.
+- En cas de conflit, suggestion du prochain créneau libre de même durée le même jour pour un rendez-vous unique.
+- Copie manuelle depuis un rendez-vous enregistré vers Google Agenda. Le bouton transmet les détails enregistrés par URL à Google, puis il faut confirmer sur Google Agenda. Les modifications ultérieures restent indépendantes.
 - Création, modification et suppression de rendez-vous avec lieu facultatif et couleur.
 - Validation des dates et horaires ; avertissement lorsque deux rendez-vous se chevauchent.
 - Sauvegarde locale des rendez-vous et préférences, avec gestion des erreurs de lecture et d’écriture.
@@ -53,6 +57,46 @@ npm run web       # Aperçu dans le navigateur
 
 Documentation : [installation Expo](https://docs.expo.dev/get-started/set-up-your-environment/) et [référence SDK 57](https://docs.expo.dev/versions/v57.0.0/).
 
+## Tester sur téléphone depuis Codex Cloud
+
+Dans **Edit Environment → HTTP Previews**, ajouter le port **3000** et sélectionner **Apply to this chat**. Depuis le dépôt installé, vérifier la page et son bundle après chaque modification. Cette commande relance Expo si nécessaire.
+
+~~~bash
+bash scripts/mobile-preview.sh
+~~~
+
+Ouvrir le lien HTTPS privé de l’aperçu 3000 dans le navigateur du téléphone avec le même compte Codex. Garder la page ouverte pendant les modifications. Expo recharge le code automatiquement tant que le serveur et la connexion WebSocket restent actifs. Si le téléphone suspend l’onglet, actualiser la page. Après un redémarrage du cloud, vérifier le serveur et le lien.
+
+Pour installer LifeFlow sur l’écran d’accueil, ouvrir la page principale dans Safari sur iPhone (Partager → Sur l’écran d’accueil) ou Chrome sur Android (⋮ → Ajouter à l’écran d’accueil → Installer si proposé). Le serveur doit rester accessible. Aucune copie hors ligne du code n’est conservée par un service worker.
+
+Pour tester les gestes, ouvrir `/?preview=1` avec un calendrier vide, faire défiler la journée puis passer à Semaine. Glisser verticalement sur les heures, puis toucher les flèches diagonales et glisser horizontalement sur les colonnes agrandies. Vérifier aussi que le bouton Enregistrer est accessible en bas du formulaire.
+
+Cet aperçu utilise la version Web. Les données de test restent dans le navigateur pour cette adresse. Les fonctions natives nécessitent un test distinct sur appareil.
+
+## Journées entières et affichage
+
+Activer « Toute la journée » pour un anniversaire ou une date sans horaire. Les événements de journée entière arrivent en tête des listes et ne bloquent aucun créneau. Dans la grille Semaine, ils disposent de leur propre bandeau. Dans le mois, un trait coloré les distingue des points. La répétition annuelle crée des copies indépendantes. Le 29 février est ramené au 28 les années non bissextiles.
+
+La vue Mois adapte les rangées à la place disponible. Toucher une date puis le résumé au bas de la grille pour ouvrir la journée. Une fois la grille agrandie, glisser en diagonale pour déplacer les deux axes ensemble.
+
+Le stockage local conserve les événements, les réglages et le choix Grille ou Liste. Sur le Web, utiliser le même navigateur, le même profil et la même adresse de site. Effacer les données du site supprime les événements locaux.
+
+## Tâches et catégories
+
+En haut à droite, le calendrier ouvre l’agenda et la liste ouvre « Mes tâches ». Le bouton + ajoute une tâche sans date, avec une durée en minutes (30 par défaut). Le tiroir affiche aussi les tâches déjà placées sur le calendrier. Cocher une tâche planifiée la marque terminée. Les suppressions individuelles ou groupées demandent confirmation et retirent les tâches concernées du calendrier.
+
+Glisser la poignée à gauche de la tâche sur une case de la semaine ou du mois. Depuis les autres vues, la grille hebdomadaire apparaît pendant le geste. Le dépôt propose une date et une heure à confirmer. Toucher le titre permet aussi de les saisir. Dans le mois, la proposition conserve l’heure existante ou utilise 09:00. Si la durée dépasse le temps restant, le début est avancé pour terminer avant minuit.
+
+Les paramètres proposent neuf catégories et permettent d’en créer d’autres. Toucher une catégorie puis une couleur modifie aussi les événements déjà associés. Dans le formulaire, toucher de nouveau la catégorie choisie permet de revenir à une couleur individuelle.
+
+## Reporter un rendez-vous
+
+- Toucher Début ou Fin, faire tourner les heures et les minutes, puis valider avec OK. La modification du début conserve la durée si la journée le permet.
+- Maintenir une carte ou un bloc pendant environ une demi-seconde. Glisser verticalement pour ajuster l’heure par pas de cinq minutes, horizontalement pour changer de jour. Sur les cartes Jour et Agenda, 80 points horizontaux correspondent à un jour et 60 points verticaux à une heure.
+- Dans la grille Mois, maintenir une case occupée, puis la déposer sur une date. L’heure est conservée. Si plusieurs rendez-vous partagent la date de départ, sélectionner celui à déplacer dans la fenêtre de confirmation.
+- Dans les grilles, maintenir le doigt près du bord gauche ou droit pendant environ 650 ms pour passer à la semaine ou au mois voisin. Revenir vers le centre pour arrêter le défilement.
+- Au relâchement, toucher le rendez-vous proposé pour confirmer ou Annuler pour garder son horaire. Les changements sur les exemples restent temporaires.
+
 ## Vérifier le projet
 
 ~~~bash
@@ -71,8 +115,8 @@ Les données sont conservées dans AsyncStorage sur l’appareil. Il n’existe 
 
 - Les rendez-vous se déroulent sur une seule journée, avec une fin postérieure au début.
 - La date et les heures sont locales : les créneaux restent des heures civiles, sans adaptation automatique lors d’un changement de fuseau horaire.
-- Les formulaires utilisent AAAA-MM-JJ pour les dates et HH:mm sur 24 heures pour les horaires ; le format préféré s’applique à la consultation.
-- Les événements récurrents, notifications, groupes, tâches, sport, nutrition et abonnements sont prévus pour des étapes ultérieures.
+- Les dates complètes suivent le format choisi dans les paramètres (JJ/MM/AAAA ou AAAA-MM-JJ), y compris dans la recherche et la saisie. Les heures utilisent HH:mm sur 24 heures.
+- Les notifications, groupes, fonctions de suivi sportif et nutritionnel et abonnements sont prévus pour des étapes ultérieures.
 - Les interfaces mobiles et leur accessibilité doivent être validées sur appareils réels avant toute diffusion.
 
 En cas d’erreur de chargement, l’application conserve le contenu stocké et propose de réessayer. Elle ne réinitialise pas silencieusement le calendrier.

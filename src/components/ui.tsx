@@ -1,5 +1,5 @@
 import React from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from './Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,7 +25,7 @@ export function Page({ children, floating, scrollable = true, wide = false }: Re
   const { colors, dark } = useUI();
   return <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
     <LinearGradient pointerEvents="none" colors={dark ? ['#283746', '#1B1E27', '#151519'] : ['#DDE5ED', '#EFF0F3', '#F4F3F0']} style={styles.backdrop} />
-    {scrollable ? <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, floating ? { paddingBottom: 110 } : undefined]}>{children}</ScrollView> : <View style={[styles.page, { flex: 1, maxWidth: wide ? 1100 : 680, padding: 12, paddingBottom: 8, gap: 10 }]}>{children}</View>}
+    {scrollable ? <ScrollView bounces={false} overScrollMode="never" keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, floating ? { paddingBottom: 110 } : undefined]}>{children}</ScrollView> : <View style={[styles.page, { flex: 1, maxWidth: wide ? 1100 : 680, padding: 12, paddingBottom: 8, gap: 10 }]}>{children}</View>}
     {floating && <View pointerEvents="box-none" style={[styles.floating, wide ? { maxWidth: 1100 } : undefined]}>{floating}</View>}
   </SafeAreaView>;
 }
@@ -40,12 +40,12 @@ export function Button({ label, accessibilityLabel, onPress, secondary, danger, 
   </Pressable>;
 }
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+type IconName = React.ComponentProps<typeof Icon>['name'];
 export function IconButton({ icon, label, onPress, filled = false }: { icon: IconName; label: string; onPress: () => void; filled?: boolean }) {
   const { colors } = useUI();
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
     style={({ pressed }) => ({ minWidth: 46, minHeight: 46, borderRadius: 15, justifyContent: 'center', alignItems: 'center', backgroundColor: filled ? colors.surface : 'transparent', opacity: pressed ? 0.6 : 1 })}>
-    <Ionicons name={icon} size={25} color={colors.ink} />
+    <Icon name={icon} size={25} color={colors.ink} />
   </Pressable>;
 }
 
@@ -53,7 +53,7 @@ export function FloatingAdd({ onPress }: { onPress: () => void }) {
   const { t } = useUI();
   return <Pressable accessibilityRole="button" accessibilityLabel={t('add')} onPress={onPress}
     style={({ pressed }) => ({ width: 60, height: 60, borderRadius: 30, backgroundColor: '#E7D9BE', borderWidth: 1, borderColor: '#F7EEDB', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.28)', transform: [{ scale: pressed ? 0.94 : 1 }] })}>
-    <Ionicons name="add" size={32} color="#26272D" />
+    <Icon name="add" size={32} color="#26272D" />
   </Pressable>;
 }
 
@@ -68,7 +68,7 @@ export function Notice({ children, error = false }: React.PropsWithChildren<{ er
 }
 
 export const styles = StyleSheet.create({
-  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, height: 430 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   page: { flexGrow: 1, width: '100%', maxWidth: 680, alignSelf: 'center', padding: 20, gap: 14, paddingBottom: 40 },
   floating: { position: 'absolute', bottom: 24, width: '100%', maxWidth: 680, alignSelf: 'center', alignItems: 'flex-end', paddingHorizontal: 22 },
   heading: { fontSize: 28, lineHeight: 36, fontWeight: '700', letterSpacing: -0.7 },

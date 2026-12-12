@@ -1,3 +1,4 @@
+import { CategorySettings } from '../components/CategorySettings';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -17,7 +18,7 @@ export default function SettingsScreen() {
     try { await update((snapshot) => ({ ...snapshot, preferences: { ...snapshot.preferences, ...patch } })); }
     catch { setFailed(true); }
   }
-  function choices<K extends keyof Preferences>(key: K, label: TranslationKey, options: { value: Preferences[K]; label: string }[]) {
+  function choices<K extends 'theme' | 'language' | 'dateFormat'>(key: K, label: TranslationKey, options: { value: Preferences[K]; label: string }[]) {
     return <View style={{ gap: 12 }}>
       <Text accessibilityRole="header" style={[styles.label, { color: colors.ink }]}>{t(label)}</Text>
       <View style={styles.row}>{options.map((option) => <Button key={option.value} disabled={busy} selected={preferences[key] === option.value} secondary={preferences[key] !== option.value} label={option.label} onPress={() => void change({ [key]: option.value })} />)}</View>
@@ -35,6 +36,7 @@ export default function SettingsScreen() {
     {choices('theme', 'appearance', [{ value: 'light', label: t('light') }, { value: 'dark', label: t('dark') }])}
     {choices('language', 'language', [{ value: 'fr', label: 'Français' }, { value: 'en', label: 'English' }])}
     {choices('dateFormat', 'dateFormat', [{ value: 'dmy', label: '31/12/2026' }, { value: 'iso', label: '2026-12-31' }])}
+    <CategorySettings />
     {failed && <Notice error>{t('saveError')}</Notice>}
     <View style={[styles.card, { borderColor: colors.line, backgroundColor: colors.surface, marginTop: 12 }]}>
       <Text style={[styles.label, { color: colors.ink }]}>{t('localTitle')}</Text>

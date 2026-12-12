@@ -1,5 +1,5 @@
 export type Language = 'fr' | 'en';
-export type Preferences = { language: Language; theme: 'light' | 'dark'; dateFormat: 'dmy' | 'iso'; displayName?: string };
+export type Preferences = { language: Language; theme: 'light' | 'dark'; dateFormat: 'dmy' | 'iso'; displayName?: string; weekMode?: 'grid' | 'list'; categoryColors?: Record<string, string> };
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -7,11 +7,16 @@ export type CalendarEvent = {
   start: string;
   end: string;
   location: string;
+  allDay?: boolean;
+  notes?: string;
+  category?: string;
+  task?: 'todo' | 'done';
   color: string;
   origin: 'personal';
 };
 export type EventDraft = Omit<CalendarEvent, 'id' | 'origin'>;
-export type Snapshot = { version: 1; events: CalendarEvent[]; preferences: Preferences };
+export type PendingTask = { id: string; title: string; duration: number; task: 'todo' | 'done' };
+export type Snapshot = { version: 1; backlog?: PendingTask[]; events: CalendarEvent[]; preferences: Preferences };
 // Keep the original colours valid so previously saved events remain readable.
 export const EVENT_COLORS = ['#538BD4', '#F18E44', '#54AA80', '#AD70D5', '#E8C04F', '#216854', '#9A5737', '#5B62A0', '#8B4666'] as const;
 export const emptySnapshot = (): Snapshot => ({
@@ -54,12 +59,12 @@ export function validateDraft(draft: EventDraft): ValidationError | null {
   if (!draft.title.trim()) return 'titleRequired';
   if (!isDate(draft.date)) return 'invalidDate';
   if (!isTime(draft.start) || !isTime(draft.end)) return 'invalidTime';
-  if (draft.end <= draft.start) return 'invalidRange';
+  if (!draft.allDay && draft.end <= draft.start) return 'invalidRange';
   return null;
 }
 
 export function overlaps(a: EventDraft, b: EventDraft): boolean {
-  return a.date === b.date && a.start < b.end && b.start < a.end;
+  return !a.allDay && !b.allDay && a.date === b.date && a.start < b.end && b.start < a.end;
 }
 
 export function conflicts(events: CalendarEvent[], draft: EventDraft, id?: string): CalendarEvent[] {
@@ -67,7 +72,7 @@ export function conflicts(events: CalendarEvent[], draft: EventDraft, id?: strin
 }
 
 export function sortEvents(events: CalendarEvent[]): CalendarEvent[] {
-  return [...events].sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.id.localeCompare(b.id));
+  return [...events].sort((a, b) => a.date.localeCompare(b.date) || Number(!!b.allDay) - Number(!!a.allDay) || a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.id.localeCompare(b.id));
 }
 
 export function upsertEvent(events: CalendarEvent[], event: CalendarEvent): CalendarEvent[] {
@@ -85,12 +90,29 @@ export function decodeSnapshot(raw: string): Snapshot {
   if (!record(value) || value.version !== 1 || !Array.isArray(value.events) || !record(value.preferences)) throw new Error('Unsupported storage');
   const p = value.preferences;
   if (!['fr', 'en'].includes(String(p.language)) || !['light', 'dark'].includes(String(p.theme)) || !['dmy', 'iso'].includes(String(p.dateFormat))) throw new Error('Invalid preferences');
+  if (p.weekMode !== undefined && p.weekMode !== 'grid' && p.weekMode !== 'list') throw new Error('Invalid week mode');
   if (p.displayName !== undefined && (typeof p.displayName !== 'string' || p.displayName.length > 40)) throw new Error('Invalid display name');
+  if (p.categoryColors !== undefined && (!record(p.categoryColors) ||
+    Object.values(p.categoryColors).some(color => !EVENT_COLORS.some(c => c === color)))) throw new Error('Invalid category colors');
   const ids = new Set<string>();
+  if (value.backlog !== undefined) {
+    if (!Array.isArray(value.backlog)) throw new Error('Invalid task list');
+    for (const task of value.backlog) {
+      if (!record(task) || typeof task.id !== 'string' || !task.id || ids.has(task.id) ||
+        typeof task.title !== 'string' || !task.title.trim() || (task.task !== 'todo' && task.task !== 'done') ||
+        typeof task.duration !== 'number' || !Number.isInteger(task.duration) || task.duration < 1 || task.duration > 1439)
+        throw new Error('Invalid pending task');
+      ids.add(task.id);
+    }
+  }
   for (const item of value.events) {
     if (!record(item) || ['id', 'title', 'date', 'start', 'end', 'location', 'color'].some((key) => typeof item[key] !== 'string') || item.origin !== 'personal') throw new Error('Invalid event');
     const event = item as CalendarEvent;
     if (!event.id || ids.has(event.id) || validateDraft(event) || !EVENT_COLORS.some((color) => color === event.color)) throw new Error('Invalid event');
+    if (event.task !== undefined && event.task !== 'todo' && event.task !== 'done') throw new Error('Invalid task');
+    if (event.notes !== undefined && typeof event.notes !== 'string') throw new Error('Invalid notes');
+    if (event.category !== undefined && typeof event.category !== 'string') throw new Error('Invalid category');
+    if (event.allDay !== undefined && typeof event.allDay !== 'boolean') throw new Error('Invalid all-day flag');
     ids.add(event.id);
   }
   return value as Snapshot;

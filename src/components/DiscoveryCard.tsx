@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Icon from './Icon';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 import { useState } from 'react';
@@ -23,15 +23,15 @@ export function DiscoveryCard({ today }: { today: string }) {
         <Text style={{ color: colors.ink, fontSize: 13, lineHeight: 19 }}>{t(fact.title)}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
           <Text style={{ color: colors.muted, fontSize: 11, lineHeight: 18, fontWeight: '600' }}>{t(expanded ? 'close' : 'learnMore')}</Text>
-          <Ionicons name={expanded ? 'chevron-up' : 'arrow-forward'} size={13} color={colors.muted} />
+          <Icon name={expanded ? 'up' : 'forward'} size={13} color={colors.muted} />
         </View>
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 82, height: 90, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: '#E7C97B18' }} />
-        <Ionicons name="bulb" size={51} color="#E7CF8D" style={{ transform: [{ rotate: '12deg' }], marginLeft: 22, marginTop: 21 }} />
-        <Ionicons name="planet-outline" size={30} color="#AFBED3" style={{ position: 'absolute', left: -2, top: 0, transform: [{ rotate: '-25deg' }] }} />
-        <Ionicons name="sparkles" size={17} color="#B8CCE2" style={{ position: 'absolute', right: 0, top: 0 }} />
-        <Ionicons name="cog-outline" size={23} color="#A7A9BC" style={{ position: 'absolute', left: 0, bottom: 1 }} />
+        <Icon name="bulb" size={51} color="#E7CF8D" style={{ transform: [{ rotate: '12deg' }], marginLeft: 22, marginTop: 21 }} />
+        <Icon name="planet" size={30} color="#AFBED3" style={{ position: 'absolute', left: -2, top: 0, transform: [{ rotate: '-25deg' }] }} />
+        <Icon name="sparkles" size={17} color="#B8CCE2" style={{ position: 'absolute', right: 0, top: 0 }} />
+        <Icon name="cog" size={23} color="#A7A9BC" style={{ position: 'absolute', left: 0, bottom: 1 }} />
         <View style={{ position: 'absolute', left: 12, top: 40, width: 7, height: 7, borderRadius: 4, backgroundColor: '#8AAACB' }} />
       </View>
     </Pressable>
